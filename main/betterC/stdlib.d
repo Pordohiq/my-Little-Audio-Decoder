@@ -54,7 +54,7 @@ void* allocate(size_t size, string caller = __FUNCTION__)
 
 	void* user_ptr = ptr;
 
-	debug
+	version(Profile)
 	{
 		import betterc.stdio : FILE, fopen, fprintf, fclose;
 
@@ -81,7 +81,7 @@ void free(void* user_ptr, string caller = __FUNCTION__)
 	if (!user_ptr)
 		return;
 
-	debug
+	version(Profile)
 	{
 		import betterc.stdio : FILE, fopen, fprintf, fclose;
 
