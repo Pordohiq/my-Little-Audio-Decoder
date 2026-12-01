@@ -1,58 +1,80 @@
 {
-	"authors": [
-		"Pordohiq"
-	],
-	"copyright": "Copyright © 2026, Pordohiq",
-	"description": "A Parser for different Audio files written in betterC (dlang).",
-	"name": "my_little_audio_decoder",
-	"targetName": "mlad.dc",
-	"targetType": "executable",
-	"buildTypes": {
-		"release": {
-			"dflags": [
-			"-betterC",
-				"-Os",
-				"-flto=full",
-				"-boundscheck=off"
-			]
-		},
-		"debug": {
-			"dflags": [
-			"-betterC",
-				"-O0",
-				"-gc",
-				"-d-debug"
-			]
-		},
-		"profile": {
-			"dflags": [
-				"-O0",
-				"-gc",
-				"-version=Profile"
-			]
-		},
-	},
-	"sourcePaths": [
-		"main"
-	],
-	"importPaths": [
-		"main"
-	],
-	"configurations": [
-		{
-			"name": "default",
-			"platforms": [
-				"posix"
-			]
-		},
-		{
-			"name": "windows-app",
-			"platforms": [
-				"posix"
-			],
-			"lflags": [
-				"-fuse-ld=lld"
-			]
-		}
-	]
+  "authors": [
+    "Pordohiq"
+  ],
+  "copyright": "Copyright © 2026, Pordohiq",
+  "description": "A Parser for different Audio files written in betterC (dlang).",
+  "name": "my_little_audio_decoder",
+  "targetName": "mlad.dc",
+  "targetType": "executable",
+  "buildTypes": {
+    "release": {
+      "dflags": [
+        "-betterC",
+        "-Os",
+        "-flto=full",
+        "-boundscheck=off"
+      ]
+    },
+    "debug": {
+      "dflags": [
+        "-betterC",
+        "-O0",
+        "-gc",
+        "-d-debug"
+      ]
+    },
+    "profile": {
+      "dflags": [
+        "-O0",
+        "-gc"
+      ],
+      "versions": [
+        "Profile"
+      ]
+    }
+  },
+  "sourcePaths": [
+    "main"
+  ],
+  "importPaths": [
+    "main"
+  ],
+  "configurations": [
+    {
+      "name": "default",
+      "platforms": [
+        "posix"
+      ]
+    },
+    {
+      "name": "windows-app",
+      "platforms": [
+        "posix"
+      ],
+      "lflags": [
+        "-fuse-ld=lld"
+      ]
+    },
+    {
+      "name": "P_ALSA",
+      "platforms": [
+        "posix"
+      ],
+      "libs": [
+        "asound"
+      ],
+      "sourcePaths": [
+        "main",
+        "alsa"
+      ],
+      "importPaths": [
+        "main",
+        "alsa"
+      ],
+      "versions": [
+        "ALSA"
+      ]
+    }
+  ]
 }

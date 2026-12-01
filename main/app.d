@@ -8,6 +8,11 @@ import audio.flac;
 
 import container.riff;
 
+version (ALSA)
+{
+  import alsa.pcm_player;
+}
+
 import pcm;
 
 // @ {} [] # \ || != ~
@@ -30,9 +35,17 @@ int main(int argc, char** argv)
   if (args.length > 1)
   {
     FILE* file = open_file(args[1], FileMode.READ_BYTES);
-    read_file_specs_wave(file);
-    read_metadata_wave(file);
-    PCM_DATA audio = read_file_pcm_data(file);
+    if (file.is_file_wave)
+    {
+      read_file_specs_wave(file);
+      read_metadata_wave(file);
+      PCM_DATA audio = read_file_pcm_data(file);
+
+      version (ALSA)
+      {
+        audio.play();
+      }
+    }
     close_file(file);
   }
 
