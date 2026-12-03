@@ -58,8 +58,15 @@ WaveSpecs read_file_specs_wave(FILE* file)
     return WaveSpecs();
 
   ulong fmt_chunk_position = get_block_pointer("fmt ".asBytes[0 .. 4], file);
+  if (fmt_chunk_position == 0)
+    return WaveSpecs();
 
   ubyte[] fmt_chunk = read_block_body(file, fmt_chunk_position);
+  if (fmt_chunk.length < 16)
+  {
+    free(fmt_chunk.ptr);
+    return WaveSpecs();
+  }
 
   if (fmt_chunk.length > 16)
     print(
@@ -94,6 +101,8 @@ AudioMetaData read_metadata_wave(FILE* file)
     return AudioMetaData();
 
   ulong list_chunk_position = get_block_pointer("LIST".asBytes[0 .. 4], file);
+  if (list_chunk_position == 0)
+    return AudioMetaData();
 
   ubyte[] list_chunk = read_block_body(file, list_chunk_position);
 
@@ -118,7 +127,7 @@ AudioMetaData read_metadata_wave(FILE* file)
   AudioMetaData amd = AudioMetaData();
 
   ulong pointer = 4;
-  while (pointer < list_chunk.length)
+  while (pointer + 8 <= list_chunk.length)
   {
     ubyte[4] value_name = list_chunk[pointer .. pointer + 4];
     uint value_length = (list_chunk[pointer + 4 .. pointer + 8])[0 .. 4].asUint;
@@ -151,17 +160,21 @@ PCM_DATA read_file_pcm_data(FILE* file)
 
   WaveSpecs specs = read_file_specs_wave(file);
   ulong audio_chunk_position = get_block_pointer("data".asBytes[0 .. 4], file);
+  if (audio_chunk_position == 0)
+    return PCM_DATA();
 
   ubyte[] audio_chunk = read_block_body(file, audio_chunk_position);
 
   PCM_DATA file_data = PCM_DATA(
-    true,
-    true,
+    PCM_TYPE(
+      true,
+      true,
 
-    specs.channels,
+      specs.channels,
 
-    specs.bit_depth,
-    specs.sample_rate,
+      specs.bit_depth,
+      specs.sample_rate
+    ),
 
     audio_chunk.ptr,
     audio_chunk.length

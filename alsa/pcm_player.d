@@ -1,45 +1,66 @@
 module alsa.pcm_player;
 
-import betterc.stdio : print;
+import alsa.bindings;
 
-import pcm : PCM_DATA;
+import betterc.convert : toString;
+import betterc.stdio : print;
+import betterc.stdlib : free;
+
+import pcm;
 
 // @ {} [] # \ || != ~
 
-extern (C) nothrow @nogc:
+const RING_BUFFER_DELAY = 500_000;
 
-struct snd_pcm_t;
-alias snd_pcm_uframes_t = size_t;
-alias snd_pcm_sframes_t = ptrdiff_t;
+nothrow @nogc
+bool pcm_type_works_natively(ref const(PCM_TYPE) pcmType)
+{
+  ALSA_PCM_BIT_DEPTH[] types = get_supported_formats();
+  string formatted = toString(types);
+  if (formatted !is null)
+  {
+    print(formatted);
+    free(cast(void*) formatted.ptr);
+  }
 
-int snd_pcm_open(snd_pcm_t** pcm, const(char)* name, int stream, int mode);
-int snd_pcm_close(snd_pcm_t* pcm);
+  ALSA_PCM_BIT_DEPTH target = ALSA_PCM_BIT_DEPTH.UNKNOWN;
+  if (pcmType.bit_depth == 8)
+    target = ALSA_PCM_BIT_DEPTH.U8;
+  else if (pcmType.bit_depth == 16)
+    target = pcmType.little_endian ? ALSA_PCM_BIT_DEPTH.S16_LE : ALSA_PCM_BIT_DEPTH.S16_BE;
+  else if (pcmType.bit_depth == 24)
+    target = pcmType.little_endian ? ALSA_PCM_BIT_DEPTH.S24_LE : ALSA_PCM_BIT_DEPTH.S24_BE;
+  else if (pcmType.bit_depth == 32)
+    target = pcmType.little_endian ? ALSA_PCM_BIT_DEPTH.S32_LE : ALSA_PCM_BIT_DEPTH.S32_BE;
 
-int snd_pcm_set_params(
-  snd_pcm_t* pcm, int format,
-  int access, uint channels,
-  uint rate, int soft_resample,
-  uint latency
-);
+  bool supported = false;
+  foreach (t; types)
+  {
+    if (t == target)
+    {
+      supported = true;
+      break;
+    }
+  }
 
-snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t* pcm, const(void)* buffer, snd_pcm_uframes_t size);
-int snd_pcm_drain(snd_pcm_t* pcm);
-int snd_pcm_recover(snd_pcm_t* pcm, int err, int silent);
+  free(types.ptr);
+  return supported;
+}
 
 /// Plays 16-bit little-endian interleaved PCM audio via ALSA.
 bool play(ref const(PCM_DATA) pcmData)
 {
   if (
     pcmData.data is null ||
-    pcmData.length == 0 || !pcmData.little_endian ||
-    !pcmData.interleaved || pcmData.bit_depth != 16 ||
-    pcmData.channels == 0 || pcmData.frequency == 0)
+    pcmData.length == 0 || !pcmData.type.little_endian ||
+    !pcmData.type.interleaved || pcmData.type.bit_depth % 8 != 0 ||
+    pcmData.type.channels == 0 || pcmData.type.frequency == 0)
   {
     print("pcmData is invalid, when trying to play.");
     return false;
   }
 
-  const size_t bytesPerFrame = 2 * pcmData.channels; // 2, because only bit depth 16 is allowed and 16 is 2 bytes
+  const size_t bytesPerFrame = (pcmData.type.bit_depth / 8) * pcmData.type.channels;
   if (pcmData.length % bytesPerFrame != 0)
   {
     print("pcmData is invalid, when trying to play.");
@@ -50,23 +71,31 @@ bool play(ref const(PCM_DATA) pcmData)
 
   snd_pcm_t* handle = null;
 
-  int err = snd_pcm_open(&handle, "default", 0 /*play provided pcm*/ , 0 /*no buffering*/ );
+  int err = snd_pcm_open(
+    &handle,
+    "default",
+    ALSA_FUNCTION.PLAYBACK,
+    ALSA_WORK_MODE.BLOCK
+  );
+
   if (err < 0)
   {
     print("Could not open ALSA port.");
     return false;
   }
 
+  //TODO: Update to match the PCM type provided
+  ALSA_PCM_BIT_DEPTH format = pcmData.type.bit_depth == 16 ? ALSA_PCM_BIT_DEPTH.S16_LE
+    : ALSA_PCM_BIT_DEPTH.U8;
+
   err = snd_pcm_set_params(
     handle,
-    2, // S16_LE
-    3, // interleaved PCM
-    pcmData.channels,
-    pcmData.frequency,
-    1, // ALSA may RESAMPLE PCM
-
-    // The audio doesn't have to be realtime and can have a delay of 0.5s
-    500_000
+    format,
+    ALSA_PCM_INTERLEAVED.RW_INTERLEAVED,
+    pcmData.type.channels,
+    pcmData.type.frequency,
+    ALSA_RESAMPLE_MODE.SOFT_RESAMPLE,
+    RING_BUFFER_DELAY
   );
 
   if (err < 0)
@@ -85,7 +114,7 @@ bool play(ref const(PCM_DATA) pcmData)
 
     if (written < 0)
     {
-      err = snd_pcm_recover(handle, cast(int) written, 0 /* silent */ );
+      err = snd_pcm_recover(handle, cast(int) written, ALSA_RECOVER_MODE.SILENT);
       if (err < 0)
       {
         int rerr = snd_pcm_close(handle);

@@ -11,6 +11,7 @@ import container.riff;
 version (ALSA)
 {
   import alsa.pcm_player;
+  import alsa.bindings;
 }
 
 import pcm;
@@ -31,6 +32,11 @@ int main(int argc, char** argv)
 
   print("This is a very empty project till now...");
   print(args);
+
+  version (ALSA)
+  {
+    print(get_supported_formats.toString);
+  }
 
   if (args.length > 1)
   {

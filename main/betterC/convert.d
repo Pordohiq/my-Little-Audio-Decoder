@@ -58,6 +58,7 @@ string join_array(string[] arr, string delim = ", ")
 }
 
 //region toString
+nothrow @nogc
 string toString(long value)
 {
   int len = snprintf(null, 0, "%lld".ptr, value);
@@ -121,6 +122,47 @@ string toString(const ubyte[] values)
     free(cast(void*) s.ptr);
   }
   free(hexArr.ptr);
+
+  return result;
+}
+
+nothrow @nogc
+string toString(E)(E value) if (is(E == enum))
+{
+  return toString(cast(long) value);
+}
+
+nothrow @nogc
+string toString(E)(const E[] values) if (is(E == enum))
+{
+  if (values.length == 0)
+    return "[]";
+
+  string* strArrStorage = cast(string*) allocate(values.length * string.sizeof);
+  if (!strArrStorage)
+    return null;
+  string[] strArr = strArrStorage[0 .. values.length];
+
+  foreach (i, val; values)
+  {
+    string s = toString(val);
+    if (!s)
+    {
+      foreach (j; 0 .. i)
+        free(cast(void*) strArr[j].ptr);
+      free(strArr.ptr);
+      return null;
+    }
+    strArr[i] = s;
+  }
+
+  string result = join_array(strArr, ", ");
+
+  foreach (s; strArr)
+  {
+    free(cast(void*) s.ptr);
+  }
+  free(strArr.ptr);
 
   return result;
 }
