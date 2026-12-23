@@ -6,7 +6,7 @@
 	"description": "A Parser for different Audio files written in betterC (dlang).",
 	"license": "MIT",
 	"name": "my_audio_parser",
-	"targetName": "mapb.dc",
+	"targetName": "mlad.dc",
 	"mainSourceFile": "app.d",
 	"targetType": "executable",
 	"dflags": [

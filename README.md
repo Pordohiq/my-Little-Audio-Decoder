@@ -3,9 +3,9 @@ ser binary for common audio file formats. I'm just very slowly going along. Also
 on way, as you can see, I am writing assist functions to make betterC less anno-
 ying.But I like Audio and that is my priority. I want to keep binary sizes small.
 
-# my Audio Parser Binary
+# my Little Audio Decoder
 
-Welcome to *my Audio Parser Binary* this is my Project in which I want to achieve
+Welcome to *my Little Audio Decoder* this is my Project in which I want to achieve
 a decoder for all important audio codecs. This will take long and it will not al-
 ways work, but it will be my little joy for programming.
 
