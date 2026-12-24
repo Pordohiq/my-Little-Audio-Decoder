@@ -29,22 +29,26 @@ string[] parse_arguments(int argc, char** argv)
 }
 
 //region PRINT
+public nothrow @nogc
 void print(const string message, string end = "\n")
 {
   printf(message.ptr);
   printf(end.ptr);
 }
 
+public nothrow @nogc
 void print(string[] array, string end = "\n", string delim = ", ")
 {
   print(array.join_array(delim), end);
 }
 
+public nothrow @nogc
 void print(bool value, string end = "\n")
 {
   print(value ? "true" : "false", end);
 }
 
+public nothrow @nogc
 void print(const Cstring message, string end = "\n")
 {
   print(message.toString, end);

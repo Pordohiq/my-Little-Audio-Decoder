@@ -6,28 +6,28 @@ import betterc.cstring;
 import betterc.dictionary;
 import betterc.stdio : print;
 
-extern (C)
+extern (C) export
 struct Audio
 {
-	PCM_DATA audio;
-	AudioMetaData* metadata;
+  PCM_DATA audio;
+  AudioMetaData* metadata;
 }
 
-extern (C)
+extern (C) export
 struct AudioMetaData
 {
-	Cstring title;
-	Cstring artist;
-	Cstring album;
-	Cstring track_number;
-	Cstring date;
-	Cstring genre;
+  Cstring title;
+  Cstring artist;
+  Cstring album;
+  Cstring track_number;
+  Cstring date;
+  Cstring genre;
 
-	Dictionary!(Cstring, Cstring) other_values;
+  Dictionary!(Cstring, Cstring) other_values;
 
-	string toString() const
-	{
+  string toString() const
+  {
 
-		return "";
-	}
+    return "";
+  }
 }

@@ -5,7 +5,7 @@
 	"copyright": "Copyright © 2026, Pordohiq",
 	"description": "A Parser for different Audio files written in betterC (dlang).",
 	"license": "MIT",
-	"name": "my_audio_parser",
+	"name": "my_little_audio_decoder",
 	"targetName": "mlad.dc",
 	"mainSourceFile": "app.d",
 	"targetType": "executable",
@@ -21,14 +21,32 @@
 			"dflags": [
 				"-static"
 			]
+		},
+		{
+			"name": "Library",
+			"targetType": "dynamicLibrary",
+			"dflags": [
+				"-relocation-model=pic",
+				"-HCf=mlad.h"
+			],
+			"excludedSourceFiles": [
+				"app.d",
+				"**/P_Alsa*"
+			]
 		}
 	],
 	"buildTypes": {
 		"release": {
 			"dflags": [
-				"-Os",
+				"-Oz",
 				"-flto=full",
-				"-boundscheck=off"
+				"-boundscheck=off",
+				"-fvisibility=hidden"
+			],
+			"lflags": [
+				"--gc-sections",
+				"--strip-all",
+				"--as-needed"
 			]
 		},
 		"debug": {

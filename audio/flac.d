@@ -14,7 +14,7 @@ import betterc.cstring;
 const ubyte[4] FLAC_HEADER = ['f', 'L', 'a', 'C'];
 const ubyte STREAMINFO_SIZE = 34;
 
-public pure nothrow @nogc @trusted
+extern (C) export pure nothrow @nogc @trusted
 bool is_stream_flac(ubyte[] stream)
 {
   if (stream.length < 4)
@@ -25,7 +25,7 @@ bool is_stream_flac(ubyte[] stream)
   return flac_header == FLAC_HEADER;
 }
 
-public nothrow @nogc
+extern (C) export nothrow @nogc
 bool is_file_flac(FILE* file)
 {
   if (file == null)
@@ -40,7 +40,9 @@ bool is_file_flac(FILE* file)
 
   return is_stream_flac(header);
 }
+
 //region Specs
+extern (C) export pure nothrow @nogc @safe
 struct FlacSpecs
 {
   ushort min_block_size;
@@ -56,7 +58,7 @@ struct FlacSpecs
   ubyte[16] md5_checksum;
 }
 
-public nothrow @nogc
+extern (C) export nothrow @nogc
 FlacSpecs read_file_specs_flac(FILE* file)
 {
   if (!file)
@@ -114,7 +116,7 @@ FlacSpecs read_file_specs_flac(FILE* file)
 }
 //endregion
 //region AudioMetaData
-public nothrow @nogc
+extern (C) export nothrow @nogc
 AudioMetaData read_metadata_flac(FILE* file)
 {
   if (!file)

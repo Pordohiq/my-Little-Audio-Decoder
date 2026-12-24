@@ -13,6 +13,7 @@ import audio_data;
 
 const ubyte[4] WAVE_HEADER = ['W', 'A', 'V', 'E'];
 
+extern (C) export pure nothrow @nogc @safe
 bool is_stream_wave(ubyte[] stream)
 {
   if (stream.length < 12)
@@ -23,6 +24,7 @@ bool is_stream_wave(ubyte[] stream)
   return stream.is_stream_riff && (wave_header == WAVE_HEADER);
 }
 
+extern (C) export nothrow @nogc
 bool is_file_wave(FILE* file)
 {
   if (file == null)
@@ -39,6 +41,7 @@ bool is_file_wave(FILE* file)
 }
 
 //region Specs
+extern (C) export nothrow @nogc
 struct WaveSpecs
 {
   ushort encoding;
@@ -49,6 +52,7 @@ struct WaveSpecs
   ushort bit_depth;
 }
 
+extern (C) export nothrow @nogc
 WaveSpecs read_file_specs_wave(FILE* file)
 {
   if (!file)
@@ -82,6 +86,7 @@ WaveSpecs read_file_specs_wave(FILE* file)
 }
 //endregion
 //region AudioMetaData
+extern (C) export nothrow @nogc
 AudioMetaData read_metadata_wave(FILE* file)
 {
   if (!file)

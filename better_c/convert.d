@@ -5,6 +5,7 @@ import betterc.stdlib : allocate_array;
 import core.stdc.stdlib : malloc, free;
 import core.stdc.stdio : snprintf;
 
+public nothrow @nogc
 string join_array(string[] arr, string delim = ", ")
 {
   if (arr.length == 0)
@@ -126,6 +127,7 @@ string toString(const ubyte[] values)
 }
 //endregion
 //region asBytes
+public pure nothrow @nogc @trusted
 ubyte[] asBytes(string text)
 {
   return cast(ubyte[]) text;

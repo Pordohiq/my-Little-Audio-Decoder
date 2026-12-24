@@ -25,7 +25,7 @@ enum ContainerType : ubyte
 private pure nothrow @nogc @safe
 bool is_last_block(uint block_header)
 {
-  return block_header % 2 != 0;
+  return (block_header & 0x8000_0000) != 0;
 }
 
 private pure nothrow @nogc @safe
@@ -118,4 +118,38 @@ ubyte[] read_block_body(FILE* file, ulong header_position)
     return [];
 
   return block;
+}
+
+public nothrow @nogc
+size_t get_audio_frames_pointer(FILE* file)
+{
+  if (!file)
+    return 0;
+
+  size_t header_position = 4;
+  ubyte[FLAC_BLOCK_HEADER_SIZE] block_header;
+
+  ulong bytes_read = read_buffer(file, block_header.ptr, FLAC_BLOCK_HEADER_SIZE, header_position);
+  header_position += 4;
+
+  if (bytes_read != FLAC_BLOCK_HEADER_SIZE)
+    return 0;
+
+  size_t block_size;
+
+  while (!block_header.asUint(ENDIAN.BIG).is_last_block)
+  {
+    block_size = cast(size_t) get_block_length(block_header.asUint(ENDIAN.BIG));
+    header_position += block_size;
+
+    bytes_read = read_buffer(file, block_header.ptr, FLAC_BLOCK_HEADER_SIZE, header_position);
+    header_position += 4;
+
+    if (bytes_read != FLAC_BLOCK_HEADER_SIZE)
+      return 0;
+  }
+
+  header_position += cast(size_t) get_block_length(block_header.asUint(ENDIAN.BIG));
+
+  return header_position;
 }
