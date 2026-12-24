@@ -4,7 +4,7 @@ import betterc.stdlib : allocate_array, allocate, free;
 
 import core.stdc.stdio : snprintf;
 
-nothrow @nogc
+public nothrow @nogc
 string join_array(string[] arr, string delim = ", ")
 {
   if (arr.length == 0)
@@ -58,7 +58,7 @@ string join_array(string[] arr, string delim = ", ")
 }
 
 //region toString
-nothrow @nogc
+public nothrow @nogc
 string toString(long value)
 {
   int len = snprintf(null, 0, "%lld".ptr, value);
@@ -168,6 +168,7 @@ string toString(E)(const E[] values) if (is(E == enum))
 }
 //endregion
 //region asBytes
+public pure nothrow @nogc @trusted
 ubyte[] asBytes(string text)
 {
   return cast(ubyte[]) text;
@@ -188,10 +189,18 @@ string toAddress(ulong value)
   return cast(string) buffer;
 }
 //endregion
-
-ulong asUlong(ubyte[8] bytes, bool little_endian = true)
+//region as(Ulong/Uint/...)
+public immutable
+enum ENDIAN : bool
 {
-  if (little_endian)
+  LITTLE = false,
+  BIG = true
+}
+
+public pure nothrow @nogc @safe
+ulong asUlong(ubyte[8] bytes, ENDIAN endian = ENDIAN.LITTLE)
+{
+  if (endian == ENDIAN.LITTLE)
   {
     return (cast(ulong) bytes[0]) |
       (cast(ulong) bytes[1] << 8) |
@@ -221,9 +230,10 @@ ulong asUlong(ubyte[8] bytes, bool little_endian = true)
   }
 }
 
-uint asUint(ubyte[4] bytes, bool little_endian = true)
+public pure nothrow @nogc @safe
+uint asUint(ubyte[4] bytes, ENDIAN endian = ENDIAN.LITTLE)
 {
-  if (little_endian)
+  if (endian == ENDIAN.LITTLE)
   {
     return (cast(uint) bytes[0]) |
       (cast(uint) bytes[1] << 8) |
@@ -241,9 +251,10 @@ uint asUint(ubyte[4] bytes, bool little_endian = true)
   }
 }
 
-ushort asUshort(ubyte[2] bytes, bool little_endian = true)
+public pure nothrow @nogc @safe
+ushort asUshort(ubyte[2] bytes, ENDIAN endian = ENDIAN.LITTLE)
 {
-  if (little_endian)
+  if (endian == ENDIAN.LITTLE)
   {
     return (cast(ushort) bytes[0]) | (cast(ushort) bytes[1] << 8);
   }
@@ -252,3 +263,16 @@ ushort asUshort(ubyte[2] bytes, bool little_endian = true)
     return (cast(ushort) bytes[1]) | (cast(ushort) bytes[0] << 8);
   }
 }
+//endregion
+//region toUbyte
+pure nothrow @safe @nogc
+ubyte toUbyte(const uint value)
+{
+  if (value > ubyte.max)
+  {
+    return 0;
+  }
+
+  return cast(ubyte) value;
+}
+//endregion

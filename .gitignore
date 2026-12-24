@@ -2,8 +2,12 @@
 
 **/*.exe
 **/*.pdb
+
 **/*.o
 **/*.obj
+**/*.so
+**/*.dll
+
 **/*.lst
 **/*.dc
 
@@ -13,3 +17,4 @@
 .vscode
 
 **/*allocations_log.txt
+

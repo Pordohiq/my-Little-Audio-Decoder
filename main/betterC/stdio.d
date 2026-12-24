@@ -2,6 +2,7 @@ module betterc.stdio;
 
 import betterc.convert;
 import betterc.stdlib : allocate, free;
+import betterc.cstring : Cstring;
 
 public import core.stdc.stdio;
 import core.stdc.string : strlen;
@@ -30,8 +31,8 @@ string[] parse_arguments(int argc, char** argv)
 }
 
 //region PRINT
-nothrow @nogc
-void print(string message, string end = "\n")
+public nothrow @nogc
+void print(const string message, string end = "\n")
 {
   for (ulong i = 0; i < message.length; i++)
   {
@@ -43,16 +44,22 @@ void print(string message, string end = "\n")
   }
 }
 
-nothrow @nogc
+public nothrow @nogc
 void print(string[] array, string end = "\n", string delim = ", ")
 {
   print(array.join_array(delim), end);
 }
 
-nothrow @nogc
+public nothrow @nogc
 void print(bool value, string end = "\n")
 {
   print(value ? "true" : "false", end);
+}
+
+public nothrow @nogc
+void print(const Cstring message, string end = "\n")
+{
+  print(message.toString, end);
 }
 //endregion
 //region FILES
@@ -75,7 +82,7 @@ enum FileMode
   WRITE_TEXT = "w"
 }
 
-nothrow @nogc
+public nothrow @nogc
 bool file_exists(string path)
 {
   FILE* fp = fopen(path.ptr, "r");
@@ -141,6 +148,7 @@ FILE* open_file(string path, FileMode fm)
   return file;
 }
 
+public nothrow @nogc
 ulong read_buffer(FILE* file, ubyte* buffer, ulong length, ulong offset = 0)
 {
   if (!file)
